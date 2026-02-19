@@ -1,0 +1,289 @@
+{% extends 'church/base.html' %}
+{% load static %}
+
+{% block title %}Services & Programmes - CACHNA Church{% endblock %}
+
+{% block extra_css %}
+<style>
+    .services-hero {
+        background: linear-gradient(135deg, #1D2D50 0%, #2a3f6b 100%);
+        color: white;
+        padding: 3rem 1rem;
+        text-align: center;
+    }
+
+    .services-hero h1 {
+        color: white;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .services-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 3rem 1rem;
+    }
+
+    .programmes-section {
+        background-color: white;
+    }
+
+    .programmes-section h2 {
+        text-align: center;
+        font-size: 2rem;
+        margin-bottom: 2rem;
+        color: #1D2D50;
+    }
+
+    .programmes-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .programmes-table thead {
+        background-color: #1D2D50;
+        color: white;
+    }
+
+    .programmes-table th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    .programmes-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .programmes-table tbody tr:hover {
+        background-color: #f9f9f9;
+    }
+
+    .frequency-badge {
+        display: inline-block;
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .frequency-weekly {
+        background-color: #e3f2fd;
+        color: #1976d2;
+    }
+
+    .frequency-monthly {
+        background-color: #f3e5f5;
+        color: #7b1fa2;
+    }
+
+    .frequency-quarterly {
+        background-color: #fff3e0;
+        color: #f57c00;
+    }
+
+    .frequency-special {
+        background-color: #f1f8e9;
+        color: #558b2f;
+    }
+
+    .programme-card {
+        background-color: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .programme-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .programme-card h3 {
+        color: #1D2D50;
+        margin-bottom: 0.5rem;
+    }
+
+    .programme-details {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 1rem;
+    }
+
+    .programme-details span {
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    .programme-description {
+        color: #333;
+        line-height: 1.6;
+    }
+
+    .scripture-encouragement {
+        background: linear-gradient(135deg, #1D2D50 0%, #2a3f6b 100%);
+        color: white;
+        padding: 2rem 1rem;
+        text-align: center;
+        border-radius: 8px;
+        margin-top: 2rem;
+    }
+
+    .scripture-encouragement h3 {
+        color: #D4AF37;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .scripture-encouragement p {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        font-style: italic;
+    }
+
+    .scripture-reference {
+        margin-top: 1rem;
+        font-size: 0.95rem;
+        opacity: 0.9;
+    }
+
+    @media (max-width: 768px) {
+        .services-hero h1 {
+            font-size: 1.8rem;
+        }
+
+        .programmes-table {
+            font-size: 0.9rem;
+        }
+
+        .programmes-table th,
+        .programmes-table td {
+            padding: 0.75rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Services Hero -->
+<div class="services-hero">
+    <h1>Services & Programmes</h1>
+    <p>Discover the various ways to connect with our church community</p>
+</div>
+
+<!-- Programmes Section -->
+<div class="programmes-section">
+    <div class="services-container">
+        <h2>Church Programmes & Services</h2>
+        
+        {% if programmes %}
+        <!-- Table View -->
+        <table class="programmes-table">
+            <thead>
+                <tr>
+                    <th>Programme</th>
+                    <th>Frequency</th>
+                    <th>Day & Time</th>
+                    <th>Location</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for programme in programmes %}
+                <tr>
+                    <td>
+                        <strong>{{ programme.title }}</strong>
+                        {% if programme.description %}
+                            <p style="font-size: 0.85rem; color: #666; margin-top: 0.25rem;">{{ programme.description|truncatewords:15 }}</p>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="frequency-badge frequency-{{ programme.frequency }}">
+                            {{ programme.get_frequency_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if programme.day_of_week %}
+                            <strong>{{ programme.day_of_week }}</strong>
+                            {% if programme.time %}
+                                <br><span style="font-size: 0.9rem;">{{ programme.time|time:"H:i" }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span style="color: #999;">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if programme.location %}
+                            {{ programme.location }}
+                        {% else %}
+                            <span style="color: #999;">Main Sanctuary</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Card View for Mobile -->
+        <div style="display: none;">
+            {% for programme in programmes %}
+            <div class="programme-card">
+                <h3>{{ programme.title }}</h3>
+                <div class="programme-details">
+                    <span><strong>Frequency:</strong> {{ programme.get_frequency_display }}</span>
+                    {% if programme.day_of_week %}
+                        <span><strong>Day & Time:</strong> {{ programme.day_of_week }}{% if programme.time %} at {{ programme.time|time:"H:i" }}{% endif %}</span>
+                    {% endif %}
+                    {% if programme.location %}
+                        <span><strong>Location:</strong> {{ programme.location }}</span>
+                    {% endif %}
+                </div>
+                {% if programme.description %}
+                    <p class="programme-description">{{ programme.description }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Scripture Encouragement -->
+        {% if scripture %}
+        <div class="scripture-encouragement">
+            <h3>Scripture for Today</h3>
+            <p>"{{ scripture.verse_text }}"</p>
+            <p class="scripture-reference">— {{ scripture.reference }}</p>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div style="text-align: center; padding: 2rem; background-color: #f5f5f5; border-radius: 8px;">
+            <p style="color: #666; font-size: 1.1rem;">No programmes scheduled at the moment. Please check back soon.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Show card view on mobile
+    if (window.innerWidth <= 768) {
+        document.querySelector('.programmes-table').style.display = 'none';
+        document.querySelector('div[style*="display: none"]').style.display = 'block';
+    }
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth <= 768) {
+            document.querySelector('.programmes-table').style.display = 'none';
+            document.querySelector('div[style*="display: none"]').style.display = 'block';
+        } else {
+            document.querySelector('.programmes-table').style.display = 'table';
+            document.querySelector('div[style*="display: none"]').style.display = 'none';
+        }
+    });
+</script>
+
+{% endblock %}

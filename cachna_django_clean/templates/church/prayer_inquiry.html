@@ -1,0 +1,306 @@
+{% extends 'church/base.html' %}
+{% load static %}
+
+{% block title %}Prayer & Inquiry - CACHNA Church{% endblock %}
+
+{% block extra_css %}
+<style>
+    .prayer-hero {
+        background: linear-gradient(135deg, #1D2D50 0%, #2a3f6b 100%);
+        color: white;
+        padding: 3rem 1rem;
+        text-align: center;
+    }
+
+    .prayer-hero h1 {
+        color: white;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .prayer-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 3rem 1rem;
+    }
+
+    .form-tabs {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .form-tab {
+        padding: 1rem 1.5rem;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 500;
+        color: #666;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s ease;
+        margin-bottom: -2px;
+    }
+
+    .form-tab.active {
+        color: #1D2D50;
+        border-bottom-color: #D4AF37;
+    }
+
+    .form-tab:hover {
+        color: #1D2D50;
+    }
+
+    .form-content {
+        display: none;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .form-content.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .form-section {
+        background-color: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-section h2 {
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+        color: #1D2D50;
+    }
+
+    .form-section p {
+        color: #666;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    /* Form Styles */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #333;
+    }
+
+    .form-group.optional label::after {
+        content: ' (Optional)';
+        color: #999;
+        font-weight: 400;
+    }
+
+    .form-group.required label::after {
+        content: ' *';
+        color: #d32f2f;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #D4AF37;
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 150px;
+    }
+
+    .form-error {
+        color: #d32f2f;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+    }
+
+    .submit-btn {
+        background-color: #1D2D50;
+        color: white;
+        padding: 0.75rem 2rem;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        width: 100%;
+    }
+
+    .submit-btn:hover {
+        background-color: #D4AF37;
+        color: #1D2D50;
+    }
+
+    .info-box {
+        background-color: #f0f7ff;
+        border-left: 4px solid #D4AF37;
+        padding: 1rem;
+        border-radius: 4px;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-box p {
+        margin: 0;
+        color: #333;
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 768px) {
+        .prayer-hero h1 {
+            font-size: 1.8rem;
+        }
+
+        .form-tabs {
+            flex-direction: column;
+            border-bottom: none;
+        }
+
+        .form-tab {
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 0;
+        }
+
+        .form-tab.active {
+            border-bottom-color: #D4AF37;
+        }
+
+        .form-section {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Prayer Hero -->
+<div class="prayer-hero">
+    <h1>Prayer & Inquiry</h1>
+    <p>Submit your prayer requests or inquiries to our church</p>
+</div>
+
+<!-- Form Tabs -->
+<div class="prayer-container">
+    <div class="form-tabs">
+        <button class="form-tab active" onclick="switchTab('prayer')">
+            🙏 Prayer Request
+        </button>
+        <button class="form-tab" onclick="switchTab('inquiry')">
+            ❓ General Inquiry
+        </button>
+    </div>
+
+    <!-- Prayer Request Form -->
+    <div id="prayer" class="form-content active">
+        <div class="form-section">
+            <h2>Submit a Prayer Request</h2>
+            <p>Share your prayer needs with our church community. Your request will be treated with confidentiality and care.</p>
+            
+            <div class="info-box">
+                <p><strong>Note:</strong> Only your message is required. Your name is optional but help us pray more specifically for you.</p>
+            </div>
+
+            <form method="post" action="{% url 'prayer_inquiry' %}">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="prayer">
+
+                
+                <div class="form-group required">
+                    <label for="prayer_message">Prayer Request</label>
+                    {{ prayer_form.message }}
+                    {% if prayer_form.message.errors %}
+                        <div class="form-error">{{ prayer_form.message.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Prayer Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Inquiry Form -->
+    <div id="inquiry" class="form-content">
+        <div class="form-section">
+            <h2>General Inquiry</h2>
+            <p>Have a question about our church, services, or programs? We're here to help. Please fill out the form below.</p>
+            
+            <form method="post" action="{% url 'prayer_inquiry' %}">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="inquiry">
+
+                <div class="form-group required">
+                    <label for="inquiry_name">Full Name</label>
+                    {{ inquiry_form.name }}
+                    {% if inquiry_form.name.errors %}
+                        <div class="form-error">{{ inquiry_form.name.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group required">
+                    <label for="inquiry_whatsapp_number">WhatsApp Number</label>
+                    {{ inquiry_form.whatsapp_number }}
+                    {% if inquiry_form.whatsapp_number.errors %}
+                        <div class="form-error">{{ inquiry_form.whatsapp_number.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group required">
+                    <label for="inquiry_message">Your Inquiry</label>
+                    {{ inquiry_form.message }}
+                    {% if inquiry_form.message.errors %}
+                        <div class="form-error">{{ inquiry_form.message.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Inquiry</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabName) {
+        // Hide all form contents
+        document.querySelectorAll('.form-content').forEach(content => {
+            content.classList.remove('active');
+        });
+
+        // Remove active class from all tabs
+        document.querySelectorAll('.form-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        // Show selected form content
+        document.getElementById(tabName).classList.add('active');
+
+        // Add active class to clicked tab
+        event.target.classList.add('active');
+    }
+</script>
+
+{% endblock %}

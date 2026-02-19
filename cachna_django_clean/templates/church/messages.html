@@ -1,0 +1,262 @@
+{% extends 'church/base.html' %}
+{% load static %}
+
+{% block title %}Messages & Media - CACHNA Church{% endblock %}
+
+{% block extra_css %}
+<style>
+    .messages-hero {
+        background: linear-gradient(135deg, #1D2D50 0%, #2a3f6b 100%);
+        color: white;
+        padding: 3rem 1rem;
+        text-align: center;
+    }
+
+    .messages-hero h1 {
+        color: white;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .messages-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 3rem 1rem;
+    }
+
+    .messages-section {
+        background-color: white;
+    }
+
+    .messages-section h2 {
+        text-align: center;
+        font-size: 2rem;
+        margin-bottom: 2rem;
+        color: #1D2D50;
+    }
+
+    .sermon-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .sermon-card {
+        background-color: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+
+    .sermon-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .sermon-thumbnail {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(135deg, #1D2D50 0%, #2a3f6b 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .sermon-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .sermon-thumbnail::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .play-button {
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        background-color: #D4AF37;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: transform 0.3s ease;
+        z-index: 10;
+    }
+
+    .sermon-card:hover .play-button {
+        transform: scale(1.1);
+    }
+
+    .sermon-info {
+        padding: 1.5rem;
+    }
+
+    .sermon-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #1D2D50;
+        margin-bottom: 0.5rem;
+    }
+
+    .sermon-meta {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 1rem;
+    }
+
+    .sermon-speaker {
+        color: #D4AF37;
+        font-weight: 500;
+    }
+
+    .sermon-date {
+        color: #999;
+        display: block;
+        margin-top: 0.3rem;
+    }
+
+    .sermon-description {
+        font-size: 0.9rem;
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+
+    .sermon-links {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .sermon-link-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background-color: #1D2D50;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        transition: background-color 0.3s ease;
+    }
+
+    .sermon-link-btn:hover {
+        background-color: #D4AF37;
+        color: #1D2D50;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        background-color: #f5f5f5;
+        border-radius: 8px;
+    }
+
+    .empty-state p {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    @media (max-width: 768px) {
+        .messages-hero h1 {
+            font-size: 1.8rem;
+        }
+
+        .sermon-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .sermon-links {
+            flex-direction: column;
+        }
+
+        .sermon-link-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Messages Hero -->
+<div class="messages-hero">
+    <h1>Messages & Media</h1>
+    <p>Access our sermons, teachings, and spiritual content</p>
+</div>
+
+<!-- Sermons Section -->
+<div class="messages-section">
+    <div class="messages-container">
+        <h2>Sermon Archive</h2>
+        
+        {% if sermons %}
+        <div class="sermon-grid">
+            {% for sermon in sermons %}
+            <div class="sermon-card">
+                <div class="sermon-thumbnail">
+                    {% if sermon.thumbnail %}
+                        <img src="{{ sermon.thumbnail.url }}" alt="{{ sermon.title }}">
+                    {% else %}
+                        <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #1D2D50 0%, #2a3f6b 100%); display: flex; align-items: center; justify-content: center;">
+                            <span style="font-size: 3rem; opacity: 0.3;">🎙️</span>
+                        </div>
+                    {% endif %}
+                    {% if sermon.youtube_url or sermon.audio_url %}
+                    <div class="play-button">▶</div>
+                    {% endif %}
+                </div>
+                <div class="sermon-info">
+                    <h3 class="sermon-title">{{ sermon.title }}</h3>
+                    <div class="sermon-meta">
+                        {% if sermon.speaker %}
+                        <span class="sermon-speaker">{{ sermon.speaker }}</span>
+                        {% endif %}
+                        <span class="sermon-date">{{ sermon.date|date:"M d, Y" }}</span>
+                    </div>
+                    {% if sermon.description %}
+                    <p class="sermon-description">{{ sermon.description|truncatewords:20 }}</p>
+                    {% endif %}
+                    <div class="sermon-links">
+                        {% if sermon.youtube_url %}
+                        <a href="{{ sermon.youtube_url }}" target="_blank" class="sermon-link-btn">
+                            📺 Watch
+                        </a>
+                        {% endif %}
+                        {% if sermon.audio_url %}
+                        <a href="{{ sermon.audio_url }}" target="_blank" class="sermon-link-btn">
+                            🎧 Listen
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No sermons available at the moment. Please check back soon.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
